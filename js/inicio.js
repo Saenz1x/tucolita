@@ -185,16 +185,27 @@
   function prepararMuro() {
     var marco = $("#muro-marco");
     if (!marco) return;
+    // Con JS se reserva el alto del Padlet; si no carga en 12 s, la caja vuelve a ser corta (sin hueco)
+    marco.classList.add("muro__marco--vivo");
+    var aviso = marco.querySelector(".muro__cargando");
+    if (aviso) aviso.textContent = "Cargando el muro…";
     var cargar = function () {
       if (marco.dataset.cargado) return;
       marco.dataset.cargado = "1";
       var iframe = document.createElement("iframe");
+      var listo = false;
+      iframe.onload = function () { listo = true; };
       iframe.src = marco.dataset.muro;
       iframe.loading = "lazy";
       iframe.title = "Muro de la comunidad de Tu Colita en Padlet";
       iframe.allow = "camera;microphone;geolocation";
       marco.innerHTML = "";
       marco.appendChild(iframe);
+      setTimeout(function () {
+        if (listo) return;
+        marco.classList.remove("muro__marco--vivo");
+        marco.innerHTML = '<p class="muro__cargando">No pudimos mostrar el muro aquí. Ábrelo completo en Padlet.</p>';
+      }, 12000);
     };
     if ("IntersectionObserver" in window) {
       var io = new IntersectionObserver(function (entradas) {
@@ -235,27 +246,50 @@
 
   /* ---------- revelado al hacer scroll, escalonado por grupo ---------- */
 
+  // Regla: el contenido nunca depende de la animación.
+  // - Sin IntersectionObserver o con "reducir movimiento": todo visible, sin animar.
+  // - Lo que ya está en pantalla (o arriba) al cargar se muestra de una.
+  // - Umbral 0 y margen positivo: se activa un poco antes de entrar.
+  // - Red de seguridad: si la persona salta (enlace #, recarga a mitad de página), lo que quedó arriba se muestra.
   function prepararRevelado() {
-    var elementos = document.querySelectorAll(".revelar");
+    // Las fichas entran una tras otra, no todas de golpe.
+    document.querySelectorAll(".fichas .ficha").forEach(function (f, i) {
+      f.classList.add("revelar");
+      f.style.setProperty("--retraso", (i * 90) + "ms");
+    });
+    var elementos = Array.prototype.slice.call(document.querySelectorAll(".revelar"));
     if (pocoMovimiento || !("IntersectionObserver" in window)) {
       elementos.forEach(function (el) { el.classList.add("visto"); });
       return;
     }
+    var alto = window.innerHeight;
+    var pendientes = elementos.filter(function (el) {
+      if (el.getBoundingClientRect().top < alto) { el.classList.add("visto"); return false; }
+      return true;
+    });
+    document.documentElement.classList.add("revelar-listo");
     var io = new IntersectionObserver(function (entradas) {
       entradas.forEach(function (e) {
         if (!e.isIntersecting) return;
         e.target.classList.add("visto");
         io.unobserve(e.target);
       });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: .12 });
-    elementos.forEach(function (el) { io.observe(el); });
-
-    // Las fichas entran una tras otra, no todas de golpe.
-    document.querySelectorAll(".fichas .ficha").forEach(function (f, i) {
-      f.classList.add("revelar");
-      f.style.setProperty("--retraso", (i * 90) + "ms");
-      io.observe(f);
-    });
+    }, { rootMargin: "0px 0px 10% 0px", threshold: 0 });
+    pendientes.forEach(function (el) { io.observe(el); });
+    var esperando = false;
+    window.addEventListener("scroll", function () {
+      if (esperando || !pendientes.length) return;
+      esperando = true;
+      requestAnimationFrame(function () {
+        esperando = false;
+        var h = window.innerHeight;
+        pendientes = pendientes.filter(function (el) {
+          if (el.classList.contains("visto")) return false;
+          if (el.getBoundingClientRect().top < h) { el.classList.add("visto"); io.unobserve(el); return false; }
+          return true;
+        });
+      });
+    }, { passive: true });
   }
 
   /* ---------- acceso al panel de Saenz Deluxe ---------- */
@@ -295,10 +329,9 @@
       "<tr><td>Viernes y sábado</td><td>1:00 p.m. – 3:00 a.m.</td></tr>";
   });
 
-  prepararTema();
-  prepararEmblema();
-  prepararMuro();
-  prepararVideo();
+  // El revelado va primero: si otra función falla, el contenido igual se ve.
   prepararRevelado();
-  prepararAdmin();
+  [prepararTema, prepararEmblema, prepararMuro, prepararVideo, prepararAdmin].forEach(function (f) {
+    try { f(); } catch (e) { if (window.console) console.error(e); }
+  });
 })();
