@@ -20,7 +20,7 @@
   ],
   "productos": [
     {"id": "picadas-picada-personal", "categoria": "Picadas", "nombre": "Picada Personal", "descripcion": "Chorizo santarrosano, cabano, salchicha, tocineta y papa a la francesa, para uno.", "precio": 30000, "etiquetas": [], "imagen": "", "agotado": false, "orden": 1},
-    {"id": "picadas-picada-para-dos", "categoria": "Picadas", "nombre": "Picada para Dos", "descripcion": "Doble ración de chorizo, cabano, salchicha y tocineta sobre cama de papa.", "precio": 45000, "etiquetas": ["favorito", "para compartir"], "imagen": "", "agotado": false, "orden": 2},
+    {"id": "picadas-picada-para-dos", "categoria": "Picadas", "nombre": "Picada para Dos", "descripcion": "Doble ración de chorizo, cabano, salchicha y tocineta sobre cama de papa.", "precio": 60000, "etiquetas": ["favorito", "para compartir"], "imagen": "", "agotado": false, "orden": 2},
     {"id": "picadas-picada-familiar", "categoria": "Picadas", "nombre": "Picada Familiar", "descripcion": "La tabla grande: chorizo, cabano, salchicha, tocineta y papa para tres o cuatro.", "precio": 90000, "etiquetas": ["para compartir"], "imagen": "", "agotado": false, "orden": 3},
     {"id": "a-la-parrilla-punta-de-anca", "categoria": "A la Parrilla", "nombre": "Punta de Anca", "descripcion": "Corte grueso de res al carbón, término al gusto.", "precio": 60000, "etiquetas": ["favorito"], "imagen": "", "agotado": false, "orden": 1},
     {"id": "a-la-parrilla-churrasco", "categoria": "A la Parrilla", "nombre": "Churrasco", "descripcion": "Corte abierto de res, hecho a la parrilla.", "precio": 40000, "etiquetas": [], "imagen": "", "agotado": false, "orden": 2},
